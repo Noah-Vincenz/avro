@@ -1,0 +1,103 @@
+{
+  "type": "record",
+  "namespace": "com.example.audit.v1",
+  "name": "SupplyAuditTest",
+  "fields": [
+    {
+      "name": "source",
+      "type": "string"
+    },
+    {
+      "name": "sub_source",
+      "type": ["null", "string"]
+    },
+    {
+      "name": "url",
+      "type": ["null", "string"]
+    },
+    {
+      "name": "url_parameters",
+      "type": ["null", "string"],
+      "bqPolicyTags": {
+        "names": [
+          "${google_data_catalog_policy_tag.supply_audit_redacted_policy.id}"
+        ]
+      }
+    },
+    {
+      "name": "payload",
+      "type": ["null", "string"],
+      "bqPolicyTags": {
+        "names": [
+          "${google_data_catalog_policy_tag.supply_audit_redacted_policy.id}"
+        ]
+      }
+    },
+    {
+      "name": "headers",
+      "type": {
+        "type": "array",
+        "items": {
+          "type": "record",
+          "name": "header",
+          "fields": [
+            {
+              "type": "string",
+              "name": "header"
+            },
+            {
+              "type": "string",
+              "name": "value",
+              "bqPolicyTags": {
+                "names": [
+                  "${google_data_catalog_policy_tag.supply_audit_redacted_policy.id}"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "correlation_ids",
+      "type": {
+        "type": "array",
+        "items": {
+          "type": "record",
+          "name": "correlation_id",
+          "fields": [
+            {
+              "type": "string",
+              "name": "correlation_id"
+            },
+            {
+              "type": "string",
+              "name": "value",
+              "bqPolicyTags": {
+                "names": [
+                  "${google_data_catalog_policy_tag.supply_audit_redacted_policy.id}"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "event_type",
+      "type": "string"
+    },
+    {
+      "name": "event_time",
+      "type": {
+        "type": "long",
+        "logicalType": "local-timestamp-micros"
+      }
+    },
+    {
+      "name": "status_code",
+      "type": ["null", "int"],
+      "default": null
+    }
+  ]
+}

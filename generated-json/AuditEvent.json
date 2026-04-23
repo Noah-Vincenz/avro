@@ -1,0 +1,75 @@
+[
+  {
+    "name": "event_id",
+    "type": "STRING",
+    "mode": "REQUIRED",
+    "description": "Unique identifier for this audit event."
+  },
+  {
+    "name": "event_time",
+    "type": "DATETIME",
+    "mode": "REQUIRED",
+    "description": "Local timestamp of when the event occurred."
+  },
+  {
+    "name": "actor",
+    "type": "STRING",
+    "mode": "REQUIRED",
+    "description": "Identifier of the actor who performed the action."
+  },
+  {
+    "name": "action",
+    "type": "STRING",
+    "mode": "REQUIRED",
+    "description": "The action that was performed."
+  },
+  {
+    "name": "ip_address",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "description": "IP address of the actor.",
+    "policyTags": {
+      "names": [
+        "projects/YOUR_PROJECT/locations/YOUR_LOCATION/taxonomies/YOUR_TAXONOMY/policyTags/YOUR_TAG"
+      ]
+    }
+  },
+  {
+    "name": "metadata",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "description": "Additional key-value metadata for this event.",
+    "fields": [
+      {
+        "name": "key",
+        "type": "STRING",
+        "mode": "REQUIRED"
+      },
+      {
+        "name": "value",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "affected_resources",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "description": "Resources affected by this event.",
+    "fields": [
+      {
+        "name": "resource_type",
+        "type": "STRING",
+        "mode": "REQUIRED",
+        "description": "Type of the affected resource."
+      },
+      {
+        "name": "resource_id",
+        "type": "STRING",
+        "mode": "REQUIRED",
+        "description": "Identifier of the affected resource."
+      }
+    ]
+  }
+]

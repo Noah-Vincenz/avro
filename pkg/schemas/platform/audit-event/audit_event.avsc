@@ -1,0 +1,63 @@
+{
+  "type": "record",
+  "namespace": "com.example.platform.v1",
+  "name": "AuditEvent",
+  "doc": "Represents an audit trail event for tracking system changes.",
+  "fields": [
+    {
+      "name": "event_id",
+      "type": "string",
+      "doc": "Unique identifier for this audit event."
+    },
+    {
+      "name": "event_time",
+      "type": {
+        "type": "long",
+        "logicalType": "local-timestamp-micros"
+      },
+      "doc": "Local timestamp of when the event occurred."
+    },
+    {
+      "name": "actor",
+      "type": "string",
+      "doc": "Identifier of the actor who performed the action."
+    },
+    {
+      "name": "action",
+      "type": "string",
+      "doc": "The action that was performed."
+    },
+    {
+      "name": "ip_address",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "IP address of the actor.",
+      "bqPolicyTags": {
+        "names": ["projects/YOUR_PROJECT/locations/YOUR_LOCATION/taxonomies/YOUR_TAXONOMY/policyTags/YOUR_TAG"]
+      }
+    },
+    {
+      "name": "metadata",
+      "type": {
+        "type": "map",
+        "values": "string"
+      },
+      "doc": "Additional key-value metadata for this event."
+    },
+    {
+      "name": "affected_resources",
+      "type": {
+        "type": "array",
+        "items": {
+          "type": "record",
+          "name": "Resource",
+          "fields": [
+            {"name": "resource_type", "type": "string", "doc": "Type of the affected resource."},
+            {"name": "resource_id", "type": "string", "doc": "Identifier of the affected resource."}
+          ]
+        }
+      },
+      "doc": "Resources affected by this event."
+    }
+  ]
+}

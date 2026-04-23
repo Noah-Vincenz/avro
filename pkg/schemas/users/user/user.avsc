@@ -1,0 +1,58 @@
+{
+  "type": "record",
+  "namespace": "com.example.users.v1",
+  "name": "User",
+  "doc": "Represents a user account.",
+  "fields": [
+    {
+      "name": "id",
+      "type": "long",
+      "doc": "Unique identifier for the user."
+    },
+    {
+      "name": "email",
+      "type": "string",
+      "doc": "Email address of the user."
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "doc": "Full name of the user."
+    },
+    {
+      "name": "phone",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Phone number of the user."
+    },
+    {
+      "name": "is_active",
+      "type": "boolean",
+      "doc": "Whether the user account is active."
+    },
+    {
+      "name": "created_at",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-micros"
+      },
+      "doc": "Timestamp when the user was created."
+    },
+    {
+      "name": "address",
+      "type": ["null", {
+        "type": "record",
+        "name": "Address",
+        "fields": [
+          {"name": "line1", "type": "string"},
+          {"name": "line2", "type": ["null", "string"], "default": null},
+          {"name": "city", "type": "string"},
+          {"name": "country_code", "type": "string"},
+          {"name": "postal_code", "type": ["null", "string"], "default": null}
+        ]
+      }],
+      "default": null,
+      "doc": "Postal address of the user."
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+[
+  {
+    "name": "id",
+    "type": "INTEGER",
+    "mode": "REQUIRED",
+    "description": "Unique identifier for the user."
+  },
+  {
+    "name": "email",
+    "type": "STRING",
+    "mode": "REQUIRED",
+    "description": "Email address of the user."
+  },
+  {
+    "name": "name",
+    "type": "STRING",
+    "mode": "REQUIRED",
+    "description": "Full name of the user."
+  },
+  {
+    "name": "phone",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "description": "Phone number of the user."
+  },
+  {
+    "name": "is_active",
+    "type": "BOOLEAN",
+    "mode": "REQUIRED",
+    "description": "Whether the user account is active."
+  },
+  {
+    "name": "created_at",
+    "type": "TIMESTAMP",
+    "mode": "REQUIRED",
+    "description": "Timestamp when the user was created."
+  },
+  {
+    "name": "address",
+    "type": "RECORD",
+    "mode": "NULLABLE",
+    "description": "Postal address of the user.",
+    "fields": [
+      {
+        "name": "line1",
+        "type": "STRING",
+        "mode": "REQUIRED"
+      },
+      {
+        "name": "line2",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "city",
+        "type": "STRING",
+        "mode": "REQUIRED"
+      },
+      {
+        "name": "country_code",
+        "type": "STRING",
+        "mode": "REQUIRED"
+      },
+      {
+        "name": "postal_code",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  }
+]

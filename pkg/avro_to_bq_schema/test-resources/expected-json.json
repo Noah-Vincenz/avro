@@ -1,0 +1,144 @@
+[
+  {
+    "name": "hotel_master_id",
+    "type": "INTEGER",
+    "mode": "NULLABLE",
+    "description": "Master id of the hotel."
+  },
+  {
+    "name": "created_at",
+    "type": "DATETIME",
+    "mode": "NULLABLE",
+    "description": "The timestamp specifying when this entry was inserted."
+  },
+  {
+    "name": "logged_at",
+    "type": "TIMESTAMP",
+    "mode": "NULLABLE",
+    "description": "The timestamp specifying when this entry was inserted."
+  },
+  {
+    "name": "minimum_checkin_date",
+    "type": "DATE",
+    "mode": "NULLABLE",
+    "description": "The minimum check-in date."
+  },
+  {
+    "name": "language",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "description": "The language code requested by the user for translation."
+  },
+  {
+    "name": "point_of_sale",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "description": "The country code of the country from which the customer made the search."
+  },
+  {
+    "name": "deduper",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "description": "Name of the deduper used."
+  },
+  {
+    "name": "rooms",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "description": "The list of rooms enriched.",
+    "fields": [
+      {
+        "name": "id",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "The unique identifier for this room."
+      },
+      {
+        "name": "key",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "The key for this room."
+      },
+      {
+        "name": "type",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "The type of this room."
+      },
+      {
+        "name": "name",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "The name of this room."
+      },
+      {
+        "name": "in_display_set",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE",
+        "description": "A boolean value specifying whether this room is in display or not."
+      },
+      {
+        "name": "facilities_supplier",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "The facilities supplier for this room."
+      },
+      {
+        "name": "images_supplier",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "The images supplier for this room."
+      },
+      {
+        "name": "room_name_translated",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE",
+        "description": "A boolean value specifying whether this room's name has been translated."
+      },
+      {
+        "name": "facilities",
+        "type": "STRING",
+        "mode": "REPEATED",
+        "description": "The facilities for this room."
+      },
+      {
+        "name": "images",
+        "type": "STRING",
+        "mode": "REPEATED",
+        "description": "The images for this room."
+      },
+      {
+        "name": "providers",
+        "type": "RECORD",
+        "mode": "REPEATED",
+        "description": "The list of providers for this room.",
+        "fields": [
+          {
+            "name": "provider",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "The name of this provider."
+          },
+          {
+            "name": "provider_id",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "The unique identifier for this provider."
+          },
+          {
+            "name": "room_id",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "The unique identifier for this room."
+          },
+          {
+            "name": "english_room_name",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "The english room name for this room."
+          }
+        ]
+      }
+    ]
+  }
+]
