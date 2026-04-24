@@ -14,7 +14,7 @@ var exit = os.Exit
 func main() {
 	schemaFilePath, err := getSchemaFilePathFromArgs()
 	if err != nil {
-		fmt.Println("Failed to get schema file path from args;", err)
+		fmt.Println("Failed to get schema file path from args:", err)
 		exit(1)
 	}
 	avroSchemaName, jsonData, err := AvroToBq(schemaFilePath)
@@ -43,7 +43,6 @@ func main() {
 func getSchemaFilePathFromArgs() (string, error) {
 	if len(os.Args) < 3 {
 		return "", fmt.Errorf("Please provide a 'file' argument; Example execution: 'make generate-bigquery file=pkg/schemas/ecommerce/order/order.avsc'")
-
 	}
 	return os.Args[2], nil
 }
@@ -61,8 +60,7 @@ func AvroToBq(schemaFilePath string) (string, []byte, error) {
 
 	bqFields, err := convertAvroToBigQuery(avroSchema)
 	if err != nil {
-		fmt.Println("Error:", err)
-		return "", nil, err
+		return "", nil, fmt.Errorf("error converting Avro schema to BigQuery: %w", err)
 	}
 
 	jsonData, err := json.MarshalIndent(bqFields, "", "  ")
@@ -70,22 +68,26 @@ func AvroToBq(schemaFilePath string) (string, []byte, error) {
 		return "", nil, fmt.Errorf("error marshaling BigQuery schema to JSON: %w", err)
 	}
 
-	return avroSchema["name"].(string), jsonData, nil
+	avroSchemaName, nameOk := avroSchema["name"].(string)
+	if !nameOk {
+		return "", nil, fmt.Errorf("invalid Avro schema: 'name' attribute is missing or not a string")
+	}
+	return avroSchemaName, jsonData, nil
 }
 
-func checkPrecisionScale(fieldType map[string]interface{}) (int64, int64) {
+func checkPrecisionScale(fieldType map[string]interface{}) (int64, int64, bool) {
 	if logicalType, ltOk := fieldType["logicalType"].(string); ltOk && logicalType == "decimal" {
 		precisionValue, pvOk := fieldType["precision"].(float64)
 		if !pvOk {
-			return 0, 0
+			return 0, 0, false
 		}
 		scale, sOk := fieldType["scale"].(float64)
 		if !sOk {
-			return int64(precisionValue), 0
+			return int64(precisionValue), 0, true
 		}
-		return int64(precisionValue), int64(scale)
+		return int64(precisionValue), int64(scale), true
 	}
-	return 0, 0
+	return 0, 0, false
 }
 
 func convertAvroToBigQuery(avroSchema map[string]interface{}) ([]*model.FieldSchema, error) {
@@ -132,7 +134,7 @@ func convertAvroToBigQuery(avroSchema map[string]interface{}) ([]*model.FieldSch
 
 		switch fieldTypeActual := avroFieldTypeData.(type) {
 		case []interface{}:
-			unionFieldTypes, _ := avroFieldMap["type"].([]interface{})
+			unionFieldTypes := fieldTypeActual
 
 			mode := "REQUIRED" // Default for elements unless 'null' is present or optionalMode overrides
 			if strings.ToUpper(optionalMode) == "NULLABLE" {
@@ -161,7 +163,7 @@ func convertAvroToBigQuery(avroSchema map[string]interface{}) ([]*model.FieldSch
 					elementTypeName, _ := element["type"].(string)
 
 					if elementTypeName == "bytes" {
-						precision, scale = checkPrecisionScale(element)
+						precision, scale, _ = checkPrecisionScale(element)
 					}
 					if elementTypeName == "array" || elementTypeName == "map" {
 						elementMode = "REPEATED" // This overrides NULLABLE/REQUIRED for this specific part
@@ -217,7 +219,7 @@ func convertAvroToBigQuery(avroSchema map[string]interface{}) ([]*model.FieldSch
 				// Pass the entire avroFieldMap as it contains "type", "logicalType", etc.
 				bqFieldType, bqFieldSchema, err = convertAvroTypeToBigQuery(avroFieldMap)
 				if err == nil && fieldTypeString == "bytes" { // For bytes-decimal logical type
-					precision, scale = checkPrecisionScale(avroFieldMap)
+					precision, scale, _ = checkPrecisionScale(avroFieldMap)
 				}
 			} else if fieldTypeString == "record" {
 				recordFieldsData, fieldsOk := avroFieldMap["fields"].([]interface{})
@@ -266,7 +268,7 @@ func convertAvroToBigQuery(avroSchema map[string]interface{}) ([]*model.FieldSch
 
 			typeNameFromMap, _ := fieldTypeMap["type"].(string)
 			if typeNameFromMap == "bytes" {
-				precision, scale = checkPrecisionScale(fieldTypeMap)
+				precision, scale, _ = checkPrecisionScale(fieldTypeMap)
 			}
 			if typeNameFromMap == "array" || typeNameFromMap == "map" {
 				mode = "REPEATED" // This mode applies to the field type itself
@@ -351,10 +353,13 @@ func convertAvroTypeToBigQuery(avroTypeDefinition map[string]interface{}) (model
 		return model.BytesFieldType, nil, nil
 	case "bytes":
 		if ltStr, ok := logicalTypeVal.(string); ok && ltStr == "decimal" {
-			precision, scale := checkPrecisionScale(avroTypeDefinition)
-			if 0 <= (precision-scale) && (precision-scale) <= 29 && scale <= 9 && precision <= 38 {
+			precision, scale, hasPrec := checkPrecisionScale(avroTypeDefinition)
+			if !hasPrec {
+				return "", nil, fmt.Errorf("decimal logical type requires a 'precision' attribute")
+			}
+			if scale >= 0 && 0 <= (precision-scale) && (precision-scale) <= 29 && scale <= 9 && precision <= 38 {
 				return model.NumericFieldType, nil, nil
-			} else if 0 <= (precision-scale) && (precision-scale) <= 38 && scale <= 38 && precision <= 76 {
+			} else if scale >= 0 && 0 <= (precision-scale) && (precision-scale) <= 38 && scale <= 38 && precision <= 76 {
 				return model.BigNumericFieldType, nil, nil
 			} else {
 				return "", nil, fmt.Errorf("decimal with precision %d and scale %d does not fit BigQuery NUMERIC or BIGNUMERIC", precision, scale)

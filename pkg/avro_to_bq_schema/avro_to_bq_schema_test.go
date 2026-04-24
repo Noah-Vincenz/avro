@@ -21,7 +21,7 @@ func TestAvroToBq(t *testing.T) {
 
 	resultingSchemaName, resultingJsonData, err := AvroToBq("test-resources/test-schema.avsc")
 	if err != nil {
-		t.Error("Failed to run Avro_to_bq")
+		t.Fatal("Failed to run AvroToBq:", err)
 	}
 
 	expectedSchemaName := "EnrichedRoomsTest"
@@ -50,7 +50,7 @@ func TestAvroToBqWithPolicyTags(t *testing.T) {
 
 	resultingSchemaName, resultingJsonData, err := AvroToBq("test-resources/test-schema-with-policy-tags.avsc")
 	if err != nil {
-		t.Error("Failed to run Avro_to_bq")
+		t.Fatal("Failed to run AvroToBq:", err)
 	}
 
 	expectedSchemaName := "SupplyAuditTest"

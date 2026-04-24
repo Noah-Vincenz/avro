@@ -1,3 +1,4 @@
+SHELL := /bin/bash
 AVRO_FILES=$(shell find . -name "*.avsc" ! -path "./pkg/avro_to_bq_schema/*")
 
 #@ Helpers
@@ -9,7 +10,7 @@ help:  ## Display this help.
 tools: ## Installs required binaries locally
 	go install github.com/actgardner/gogen-avro/v10/cmd/...@latest
 
-test:
+test: ## Run all tests
 	go test ./...
 
 generate-go: tools ## Generate Go structs from avro schema
@@ -31,13 +32,10 @@ generate-bigquery: ## Generate BigQuery JSONs from avro schema: gets generated i
 				go run pkg/avro_to_bq_schema/avro_to_bq_schema.go -- "$$avro_file"; \
 			done; \
 		else \
-			go run pkg/avro_to_bq_schema/avro_to_bq_schema.go -- $(file); \
+			go run pkg/avro_to_bq_schema/avro_to_bq_schema.go -- "$(file)"; \
 		fi \
 	else \
 	    echo "received no input parameter, please provide one like so 'make generate-bigquery file=pkg/schemas/ecommerce/order/order.avsc'"; \
 	fi
 
-generate-all:
-	make generate-go
-	make generate-java
-	make generate-bigquery
+generate-all: generate-go generate-java generate-bigquery ## Run all generators (pass file= for BigQuery)

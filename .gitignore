@@ -53,4 +53,4 @@ build
 vendor
 
 # stale test output
-pkg/avro_to_bq_schema/generated-json/
+generated-json/

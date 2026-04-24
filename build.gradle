@@ -11,9 +11,6 @@ avro {
 
 generateAvroJava.source = '.'
 
-sourceCompatibility = 1.8
-targetCompatibility = 1.8
-
 def isMainBranch = System.getenv("GIT_BRANCH") == "main"
 
 if (!isMainBranch) {
